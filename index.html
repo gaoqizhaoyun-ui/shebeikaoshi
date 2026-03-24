@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>设备知识管理评测</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    * {
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const qs = [
+      // 选择题 10题×3分=30分
+      { type:"choice", sec:"选择题", pts:3, text:"非临时性或季节性原因导致生产设备设施闲置时间大于等于多少，应申报资产闲置？", opts:["A. 6个月","B. 3个月","C. 12个月","D. 4个月"], ans:0, exp:"正确答案：A. 6个月。非临时性原因导致设备闲置≥6个月须申报。" },
+      { type:"choice", sec:"选择题", pts:3, text:"润滑频率为每天的润滑工作，由谁负责执行？", opts:["A. 岗位操作工","B. 车间班组长","C. 维修人员","D. 维修班组长"], ans:0, exp:"正确答案：A. 岗位操作工。每天润滑由岗位操作工负责。" },
+      { type:"choice", sec:"选择题", pts:3, text:"机台上（　）放置任何杂物。", opts:["A. 可以暂时","B. 不准","C. 随便","D. 可以少量"], ans:1, exp:"正确答案：B. 不准。机台上不准放置任何杂物。" },
+      { type:"choice", sec:"选择题", pts:3, text:"点检的重要性是？", opts:["A. 保障设备正常运转，提高生产效率","B. 保障设备稳定，提高产品品质","C. 保障设备安全，有利于安全生产管理","D. 以上都是"], ans:3, exp:"正确答案：D. 以上都是。" },
+      { type:"choice", sec:"选择题", pts:3, text:"备件合理库存就是既满足（　）需求，又减少（　）。", opts:["A. 设备维修；库存总量","B. 生产制造；库存总量","C. 设备维修；积压总量","D. 生产制造；积压总量"], ans:0, exp:"正确答案：A. 设备维修；库存总量。" },
+      { type:"choice", sec:"选择题", pts:3, text:"设备安装调试竣工后，使用方进行试运行多长时间？", opts:["A. 1-3个月","B. 6个月","C. 15天","D. 以上都不对"], ans:0, exp:"正确答案：A. 1-3个月，结束后立即组织验收。" },
+      { type:"choice", sec:"选择题", pts:3, text:"下列验收情形符合要求的是？", opts:["A. 安全装置功能完全灵敏，但与旧设备原理不同","B. 传动轮裸露，与操作位置临近","C. 试运行精度未达工艺标准导致合格率低","D. 使用部门未能提供选型证明资料"], ans:0, exp:"正确答案：A. 安全装置功能完全有效即符合验收要求。" },
+      { type:"choice", sec:"选择题", pts:3, text:"下列行为属于设备改造的是？", opts:["A. 改装节能电机","B. 进口备件改用国产","C. 安装位置前移30cm","D. 更换同型号新电机"], ans:0, exp:"正确答案：A. 改装节能电机，改变了设备性能，属于改造。" },
+      { type:"choice", sec:"选择题", pts:3, text:"下列情形符合设备管理要求的有？", opts:["A. 改善提案通过后实施设备改造","B. 生产繁忙，年度大修计划延后","C. 新设备投产后编写操作规程","D. 设备故障停车，悬挂检修标识牌"], ans:3, exp:"正确答案：D. 故障停车悬挂标识牌是规范操作。" },
+      { type:"choice", sec:"选择题", pts:3, text:"停滞、闲置状态的设备（　）润滑保养工作。", opts:["A. 持续","B. 可不持续","C. 每日","D. 每班"], ans:1, exp:"正确答案：B. 可不持续。停滞闲置设备可不持续润滑保养。" },
+
+      // 判断题 10题×3分=30分
+      { type:"judge", sec:"判断题", pts:3, text:"生产设备折旧年限为5-10年，残值率3%。", opts:["✓ 正确","✗ 错误"], ans:0, exp:"正确。生产设备折旧年限5-10年，残值率3%。" },
+      { type:"judge", sec:"判断题", pts:3, text:"生产能力及工艺性是设备选型的主要影响因素之一。", opts:["✓ 正确","✗ 错误"], ans:0, exp:"正确。这是设备选型六大影响因素之一。" },
+      { type:"judge", sec:"判断题", pts:3, text:"点检出来的异常项由维修人员填写《设备检修记录》。", opts:["✓ 正确","✗ 错误"], ans:1, exp:"错误。由点检人员填写记录报修，维修人员负责维修。" },
+      { type:"judge", sec:"判断题", pts:3, text:"只要对生产有利，可以随意对设备进行改造。", opts:["✓ 正确","✗ 错误"], ans:1, exp:"错误。设备改造必须按规定程序审批。" },
+      { type:"judge", sec:"判断题", pts:3, text:"设备润滑保养是维修人员的工作，与操作工无关。", opts:["✓ 正确","✗ 错误"], ans:1, exp:"错误。日常润滑保养由岗位操作工负责。" },
+      { type:"judge", sec:"判断题", pts:3, text:"如果设备试生产未通过验收，车间不得延长试生产。", opts:["✓ 正确","✗ 错误"], ans:1, exp:"错误。试生产未通过验收可以延长试生产时间。" },
+      { type:"judge", sec:"判断题", pts:3, text:"设备巡视的定义是有侧重点的专项检查。", opts:["✓ 正确","✗ 错误"], ans:0, exp:"正确。设备巡视定义为有侧重点的专项检查。" },
+      { type:"judge", sec:"判断题", pts:3, text:'各部门对设备使用要做到"三好"：管好、用好、保养好设备。', opts:["✓ 正确","✗ 错误"], ans:0, exp:'正确。"三好"即管好、用好、保养好设备。' },
+      { type:"judge", sec:"判断题", pts:3, text:"对已申报的闲置设备进行常规养护维持当前设备状态。", opts:["✓ 正确","✗ 错误"], ans:0, exp:"正确。已申报闲置设备仍需常规养护。" },
+      { type:"judge", sec:"判断题", pts:3, text:"设备备件物资累计在库时间6个月及以上的，即为积压备件。", opts:["✓ 正确","✗ 错误"], ans:1, exp:"错误。积压备件的认定时间标准不是6个月。" },
+
+      // 填空题
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第1题", text:"日常点检由（　　）依据点检基准，利用感官或简单工具对设备进行检查。", ans:"岗位操作人员", kw:["岗位操作","操作人员","操作工"], exp:"参考答案：岗位操作人员" },
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第2题", text:"点检人员点检出来异常项填写（　　）报修，由维修人员进行维修。", ans:"检修记录", kw:["检修记录"], exp:"参考答案：检修记录（设备检修记录）" },
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第3题（空1/2）", text:"设备台账编码：公司及车间简称首字母-设备名称-流水号。\n以五纬路车间粗拔2号线举例：DL-（　　）-CB-02\n请填写第一个括号（车间简称）。", ans:"WSHX2", kw:["wshx2","WSHX2","wshx"], exp:"参考答案：WSHX2（五纬路车间简称）" },
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第3题（空2/2）", text:"设备台账编码：公司及车间简称首字母-设备名称-流水号。\n以五纬路车间粗拔2号线举例：DL-WSHX2-CB-（　　）\n请填写第二个括号（流水号）。", ans:"02", kw:["02","2"], exp:"参考答案：02（流水号）" },
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第4题（空1/2）", text:"设备选型原则：以（　　）为前提，以获得最大经济效益为目的。\n请填写括号内容。", ans:"生产活动适用", kw:["生产活动适用","适用","生产活动"], exp:"参考答案：生产活动适用" },
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第4题（空2/2）", text:"设备选型原则：以生产活动适用为前提，以（　　）为目的。\n请填写括号内容。", ans:"获得最大经济效益", kw:["经济效益","最大经济效益"], exp:"参考答案：获得最大经济效益" },
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第5题（空1/2）", text:"集团资产管理实行（　　）主体管理为主、集团总部监管为辅的责任体系。\n请填写括号内容。", ans:"子公司", kw:["子公司"], exp:"参考答案：子公司" },
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第5题（空2/2）", text:"集团资产管理实行子公司主体管理为主、（　　）监管为辅的责任体系。\n请填写括号内容。", ans:"集团总部", kw:["集团总部"], exp:"参考答案：集团总部" },
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第6题（空1/2）", text:"子公司应在计划检修工作实施后组织开展（　　），验收成员由承修人、设备使用负责人等组成。\n请填写括号内容。", ans:"验收工作", kw:["验收工作","验收"], exp:"参考答案：验收工作" },
+      { type:"fill", sec:"填空题", pts:4, qnum:"填空第6题（空2/2）", text:"子公司组织开展验收工作，并由（　　）最终确认验收是否通过。\n请填写括号内容。", ans:"设备使用负责人", kw:["设备使用负责人","使用负责人"], exp:"参考答案：设备使用负责人" }
+    ];
+
+    const TOTAL_PTS = qs.reduce((s,q)=>s+q.pts,0);
+
+    function App() {
+      const [screen, setScreen] = useState("start");
+      const [idx, setIdx] = useState(0);
+      const [sel, setSel] = useState(null);
+      const [fill, setFill] = useState("");
+      const [done, setDone] = useState(false);
+      const [score, setScore] = useState(0);
+      const [right, setRight] = useState(0);
+      const [wrongs, setWrongs] = useState([]);
+      const [revIdx, setRevIdx] = useState(0);
+      const [anim, setAnim] = useState(false);
+
+      const isRev = screen === "review";
+      const ci = isRev ? wrongs[revIdx] : idx;
+      const q = qs[ci];
+      const total = isRev ? wrongs.length : qs.length;
+      const cur = isRev ? revIdx : idx;
+
+      useEffect(() => {
+        setAnim(true);
+        const t = setTimeout(() => setAnim(false), 30);
+        return () => clearTimeout(t);
+      }, [ci]);
+
+      function pick(i) {
+        if (done) return;
+        setSel(i); setDone(true);
+        const ok = i === q.ans;
+        if (!isRev) { if(ok){setScore(s=>s+q.pts);setRight(r=>r+1);}else setWrongs(w=>[...w,ci]); }
+      }
+
+      function submitFill() {
+        if (done || !fill.trim()) return;
+        setDone(true);
+        const ok = q.kw.some(k => fill.toLowerCase().includes(k.toLowerCase()));
+        if (!isRev) { if(ok){setScore(s=>s+q.pts);setRight(r=>r+1);}else setWrongs(w=>[...w,ci]); }
+      }
+
+      function next() {
+        if (cur === total - 1) {
+          setScreen("result");
+        } else {
+          isRev ? setRevIdx(r=>r+1) : setIdx(i=>i+1);
+        }
+        setSel(null); setFill(""); setDone(false);
+      }
+
+      function restart() {
+        setScreen("start"); setIdx(0); setScore(0); setRight(0);
+        setWrongs([]); setRevIdx(0); setSel(null); setFill(""); setDone(false);
+      }
+
+      const fillOk = done && q?.kw?.some(k => fill.toLowerCase().includes(k.toLowerCase()));
+      const pct = score / TOTAL_PTS;
+      const stars = pct>=0.9 ? "⭐⭐⭐" : pct>=0.6 ? "⭐⭐" : "⭐";
+      const verdict = pct>=0.9 ? "优秀，太棒了！" : pct>=0.6 ? "良好，继续加油！" : "还需多复习哦";
+
+      const C = {
+        blue:"#1B4FD8", blight:"#EEF3FF",
+        green:"#059669", glight:"#ECFDF5",
+        red:"#DC2626", rlight:"#FEF2F2",
+        gold:"#D97706", bg:"#F5F7FF",
+        text:"#111827", sub:"#6B7280"
+      };
+
+      const ff = "'PingFang SC','Microsoft YaHei',sans-serif";
+
+      if (screen === "start") return (
+        <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#0F2F8A,#1B4FD8 50%,#3B76EF)",display:"flex",alignItems:"center",justifyContent:"center",padding:"20px",fontFamily:ff}}>
+          <div style={{background:"white",borderRadius:"24px",padding:"36px 24px",width:"100%",maxWidth:"420px",boxShadow:"0 20px 60px rgba(0,0,0,0.3)"}}>
+            <div style={{textAlign:"center",marginBottom:"24px"}}>
+              <div style={{fontSize:"48px",marginBottom:"10px"}}>📋</div>
+              <div style={{fontSize:"20px",fontWeight:"800",color:C.blue,marginBottom:"4px"}}>设备知识管理评测</div>
+              <div style={{fontSize:"13px",color:C.sub}}>第 7 套 · 模拟考试</div>
+            </div>
+            {[
+              ["📝 选择题","10题 × 3分","= 30分"],
+              ["✅ 判断题","10题 × 3分","= 30分"],
+              ["✏️ 填空题","10空 × 4分","= 40分"],
+            ].map(([k,mid,v])=>(
+              <div key={k} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"11px 0",borderBottom:"1px solid #F3F4F6",fontSize:"14px"}}>
+                <span style={{color:C.text}}>{k}</span>
+                <span style={{color:C.sub,fontSize:"12px"}}>{mid}</span>
+                <span style={{color:C.blue,fontWeight:"700"}}>{v}</span>
+              </div>
+            ))}
+            <div style={{display:"flex",justifyContent:"space-between",padding:"12px 0",fontSize:"15px",fontWeight:"800",color:C.blue}}>
+              <span>总分</span><span>100 分</span>
+            </div>
+            <button onClick={()=>setScreen("quiz")} style={{marginTop:"8px",width:"100%",padding:"16px",background:"linear-gradient(135deg,#0F2F8A,#1B4FD8)",color:"white",border:"none",borderRadius:"14px",fontSize:"17px",fontWeight:"800",cursor:"pointer",fontFamily:ff}}>
+              开始考试 →
+            </button>
+          </div>
+        </div>
+      );
+
+      if (screen === "result") return (
+        <div style={{minHeight:"100vh",background:C.bg,padding:"20px",fontFamily:ff}}>
+          <div style={{background:"white",borderRadius:"24px",padding:"32px 20px",maxWidth:"420px",margin:"0 auto",boxShadow:"0 8px 32px rgba(0,0,0,0.1)"}}>
+            <div style={{textAlign:"center",marginBottom:"24px"}}>
+              <div style={{fontSize:"40px",marginBottom:"8px"}}>{stars}</div>
+              <div style={{fontSize:"56px",fontWeight:"900",color:pct>=0.9?C.blue:pct>=0.6?C.green:C.gold,lineHeight:1}}>{score}</div>
+              <div style={{fontSize:"14px",color:C.sub,marginTop:"4px"}}>满分 {TOTAL_PTS} 分</div>
+              <div style={{fontSize:"18px",fontWeight:"700",color:C.text,marginTop:"10px"}}>{verdict}</div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px",marginBottom:"20px"}}>
+              {[["答对",right,"#ECFDF5","#059669"],["答错",qs.length-right,"#FEF2F2","#DC2626"]].map(([l,v,bg,c])=>(
+                <div key={l} style={{background:bg,borderRadius:"14px",padding:"16px",textAlign:"center"}}>
+                  <div style={{fontSize:"28px",fontWeight:"800",color:c}}>{v}</div>
+                  <div style={{fontSize:"12px",color:C.sub,marginTop:"2px"}}>{l}</div>
+                </div>
+              ))}
+            </div>
+            {wrongs.length > 0 && (
+              <div style={{background:"#FFF7ED",borderRadius:"14px",padding:"14px 16px",marginBottom:"20px",maxHeight:"200px",overflowY:"auto"}}>
+                <div style={{fontWeight:"700",color:"#C2410C",fontSize:"14px",marginBottom:"8px"}}>❗ 错题（{wrongs.length}题）</div>
+                {wrongs.map(wi=>(
+                  <div key={wi} style={{fontSize:"13px",color:"#555",padding:"5px 0",borderBottom:"1px solid #FEE2C8"}}>
+                    第{wi+1}题 · {qs[wi].qnum||qs[wi].sec}
+                  </div>
+                ))}
+              </div>
+            )}
+            <div style={{display:"flex",gap:"10px"}}>
+              {wrongs.length > 0 && (
+                <button onClick={()=>{setRevIdx(0);setSel(null);setFill("");setDone(false);setScreen("review");}}
+                  style={{flex:1,padding:"13px",background:"#F3F4F6",color:"#374151",border:"none",borderRadius:"12px",fontSize:"15px",fontWeight:"700",cursor:"pointer",fontFamily:ff}}>
+                  错题复习
+                </button>
+              )}
+              <button onClick={restart}
+                style={{flex:2,padding:"13px",background:"linear-gradient(135deg,#0F2F8A,#1B4FD8)",color:"white",border:"none",borderRadius:"12px",fontSize:"15px",fontWeight:"700",cursor:"pointer",fontFamily:ff}}>
+                再考一次
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+
+      const isCorrectAnswer = q.type === "fill" ? fillOk : sel === q.ans;
+
+      return (
+        <div style={{minHeight:"100vh",background:C.bg,fontFamily:ff,paddingBottom:"40px"}}>
+          <div style={{background:"linear-gradient(135deg,#0F2F8A,#1B4FD8)",padding:"14px 18px 20px"}}>
+            <div style={{display:"flex",justifyContent:"space-between",color:"white",fontSize:"13px",marginBottom:"10px"}}>
+              <span style={{opacity:.85}}>{isRev ? "🔁 错题复习" : q.sec}</span>
+              <span style={{fontWeight:"700"}}>{cur+1} / {total} 题</span>
+            </div>
+            <div style={{background:"rgba(255,255,255,0.2)",borderRadius:"99px",height:"5px",overflow:"hidden"}}>
+              <div style={{background:"white",height:"100%",width:`${((cur+1)/total)*100}%`,borderRadius:"99px",transition:"width .4s ease"}}/>
+            </div>
+            <div style={{color:"rgba(255,255,255,0.7)",fontSize:"12px",marginTop:"8px",textAlign:"right"}}>
+              当前得分：{score} / {TOTAL_PTS}
+            </div>
+          </div>
+
+          <div style={{padding:"16px",maxWidth:"500px",margin:"0 auto"}}>
+            <div style={{
+              background:"white",borderRadius:"20px",padding:"22px 18px",
+              boxShadow:"0 4px 20px rgba(0,0,0,0.07)",
+              opacity:anim?0:1,transform:anim?"translateY(8px)":"translateY(0)",
+              transition:"opacity .2s,transform .2s"
+            }}>
+              <div style={{display:"flex",gap:"8px",marginBottom:"14px",alignItems:"center"}}>
+                <span style={{
+                  padding:"4px 12px",borderRadius:"99px",fontSize:"12px",fontWeight:"700",
+                  background:q.type==="choice"?"#EEF3FF":q.type==="judge"?"#ECFDF5":"#FEF9C3",
+                  color:q.type==="choice"?C.blue:q.type==="judge"?C.green:"#92400E"
+                }}>
+                  {q.type==="choice"?"单选题":q.type==="judge"?"判断题":"填空题"}
+                </span>
+                <span style={{fontSize:"12px",color:C.sub}}>{q.pts}分</span>
+                {q.qnum && <span style={{fontSize:"11px",color:"#aaa"}}>{q.qnum}</span>}
+              </div>
+
+              <div style={{fontSize:"16px",lineHeight:"1.9",color:C.text,fontWeight:"500",marginBottom:"20px",whiteSpace:"pre-line"}}>
+                {q.text}
+              </div>
+
+              {q.type !== "fill" ? (
+                <div style={{display:"flex",flexDirection:"column",gap:"10px"}}>
+                  {q.opts.map((opt,i) => {
+                    const isAns = i === q.ans, isPick = i === sel;
+                    let bg="white", border="2px solid #E5E7EB", color=C.text;
+                    if (done) {
+                      if (isAns) { bg=C.glight; border=`2px solid ${C.green}`; color=C.green; }
+                      else if (isPick) { bg=C.rlight; border=`2px solid ${C.red}`; color=C.red; }
+                    } else if (isPick) { bg=C.blight; border=`2px solid ${C.blue}`; color=C.blue; }
+                    return (
+                      <button key={i} onClick={()=>pick(i)} disabled={done}
+                        style={{background:bg,border,color,borderRadius:"12px",padding:"13px 16px",fontSize:"15px",textAlign:"left",cursor:done?"default":"pointer",fontFamily:ff,transition:"all .15s",display:"flex",alignItems:"center",gap:"12px",fontWeight:done&&isAns?"700":"400"}}>
+                        <span style={{
+                          width:"28px",height:"28px",borderRadius:"8px",flexShrink:0,
+                          display:"flex",alignItems:"center",justifyContent:"center",
+                          fontWeight:"700",fontSize:"13px",
+                          background:done?(isAns?C.green:isPick?C.red:"#F3F4F6"):"#F3F4F6",
+                          color:done?((isAns||isPick)?"white":C.sub):C.sub
+                        }}>
+                          {q.type==="judge"?(i===0?"✓":"✗"):String.fromCharCode(65+i)}
+                        </span>
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div>
+                  <input
+                    value={fill}
+                    onChange={e=>setFill(e.target.value)}
+                    onKeyDown={e=>e.key==="Enter"&&submitFill()}
+                    disabled={done}
+                    placeholder="请输入答案…"
+                    style={{
+                      width:"100%",padding:"14px",
+                      border:`2px solid ${done?(fillOk?C.green:C.red):"#E5E7EB"}`,
+                      borderRadius:"12px",fontSize:"15px",outline:"none",fontFamily:ff,
+                      background:done?(fillOk?C.glight:C.rlight):"white",
+                      boxSizing:"border-box",color:C.text,transition:"border .2s"
+                    }}
+                  />
+                  {!done && (
+                    <button onClick={submitFill}
+                      style={{marginTop:"12px",width:"100%",padding:"14px",background:"linear-gradient(135deg,#0F2F8A,#1B4FD8)",color:"white",border:"none",borderRadius:"12px",fontSize:"16px",fontWeight:"700",cursor:"pointer",fontFamily:ff}}>
+                      提交答案
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {done && (
+                <div style={{
+                  marginTop:"16px",padding:"14px 16px",borderRadius:"12px",
+                  fontSize:"14px",lineHeight:"1.8",
+                  background:isCorrectAnswer?C.glight:C.rlight,
+                  borderLeft:`4px solid ${isCorrectAnswer?C.green:C.red}`,
+                  color:isCorrectAnswer?"#065F46":"#7F1D1D"
+                }}>
+                  {isCorrectAnswer ? "✅ 回答正确！" : "❌ 回答错误。"}<br/>
+                  {q.exp}
+                  {q.type==="fill" && !fillOk && fill && <><br/>你的答案：{fill}</>}
+                </div>
+              )}
+
+              {done && (
+                <button onClick={next}
+                  style={{marginTop:"14px",width:"100%",padding:"14px",background:"linear-gradient(135deg,#0F2F8A,#1B4FD8)",color:"white",border:"none",borderRadius:"12px",fontSize:"16px",fontWeight:"700",cursor:"pointer",fontFamily:ff}}>
+                  {cur === total-1 ? "查看成绩 🏁" : "下一题 →"}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
